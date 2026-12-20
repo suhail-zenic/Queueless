@@ -28,8 +28,9 @@ public static class AuthEndpoints
 
         auth.MapPost("/refresh", async (ISender sender, HttpContext http, CancellationToken ct) =>
             {
+                // No cookie simply means "not signed in", which is normal for visitors, not an error.
                 if (http.Request.Cookies[RefreshCookie] is not { Length: > 0 } token)
-                    return Error.Unauthorized("No session.").ToProblem();
+                    return TypedResults.NoContent();
                 var result = await sender.Send(new RefreshSessionCommand(token), ct);
                 if (!result.IsSuccess) http.Response.Cookies.Delete(RefreshCookie, CookieOptions(http, DateTime.UnixEpoch));
                 return Session(result, http);
