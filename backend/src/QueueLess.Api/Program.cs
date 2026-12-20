@@ -35,14 +35,15 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy(AdminEndpoints.OwnerPolicy, p => p.RequireRole("Owner"));
 
 // ---------- Rate limiting (per client IP) ----------
+var permitsPerMinute = builder.Configuration.GetValue("RateLimiting:PermitsPerMinute", 10);
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     static string Ip(HttpContext c) => c.Connection.RemoteIpAddress?.ToString() ?? "unknown";
     o.AddPolicy(AuthEndpoints.RateLimitPolicy, c => RateLimitPartition.GetFixedWindowLimiter(Ip(c),
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = permitsPerMinute, Window = TimeSpan.FromMinutes(1) }));
     o.AddPolicy(PublicEndpoints.BookingRateLimit, c => RateLimitPartition.GetFixedWindowLimiter(Ip(c),
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = permitsPerMinute, Window = TimeSpan.FromMinutes(1) }));
 });
 
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
