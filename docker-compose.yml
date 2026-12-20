@@ -1,0 +1,33 @@
+# Full stack locally: docker compose up --build, then open http://localhost:8080
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: queueless
+      POSTGRES_PASSWORD: queueless
+      POSTGRES_DB: queueless
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U queueless"]
+      interval: 3s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      ConnectionStrings__Postgres: "Host=db;Database=queueless;Username=queueless;Password=queueless"
+      Jwt__SigningKey: "compose-only-signing-key-change-me-0123456789"
+      App__PublicUrl: "http://localhost:8080"
+      # Optional: real payments and email
+      # Stripe__SecretKey: sk_test_...
+      # Stripe__WebhookSecret: whsec_...
+      # Smtp__Host: smtp.example.com
+
+volumes:
+  pgdata:

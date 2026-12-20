@@ -1,0 +1,31 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# One click creates the Postgres database and the web service, wired together.
+databases:
+  - name: queueless-db
+    databaseName: queueless
+    user: queueless
+    plan: free
+    region: singapore
+    postgresMajorVersion: "17"
+
+services:
+  - type: web
+    name: queueless
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__Postgres
+        fromDatabase:
+          name: queueless-db
+          property: connectionString
+      - key: Jwt__SigningKey
+        generateValue: true
+      # Optional: add Stripe__SecretKey / Stripe__WebhookSecret for real payments,
+      # and Smtp__Host / Smtp__Username / Smtp__Password / Smtp__From for real email.
