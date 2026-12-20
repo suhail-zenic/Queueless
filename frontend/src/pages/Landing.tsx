@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BellRing, CalendarCheck2, CreditCard, Gauge, Lock, ShieldCheck, Users } from 'lucide-react';
+import { ArrowRight, BellRing, BookOpen, CalendarCheck2, CreditCard, Gauge, Lock, ShieldCheck, Users } from 'lucide-react';
 import { api } from '../api/client';
 import type { Meta } from '../api/types';
 import { Logo } from '../components/Logo';
@@ -19,14 +19,22 @@ export function Landing() {
 
   return (
     <div className="landing">
-      <header className="landing-nav">
-        <Logo />
-        <nav>
-          <a href="/scalar" className="link">API docs</a>
-          <Link to="/login" className="btn btn-ghost">Sign in</Link>
-          <Link to="/register" className="btn btn-primary">Start free</Link>
-        </nav>
-      </header>
+      <div className="landing-nav-wrap">
+        <header className="landing-nav">
+          <Logo />
+          <nav>
+            <a href="/scalar" className="nav-docs" title="Interactive API reference">
+              <BookOpen size={15} />
+              <span className="nav-docs-label">API docs</span>
+            </a>
+            <span className="nav-divider" aria-hidden="true" />
+            <Link to="/login" className="btn btn-ghost nav-signin">Sign in</Link>
+            <Link to="/register" className="btn btn-primary nav-cta">
+              Start free <ArrowRight size={15} />
+            </Link>
+          </nav>
+        </header>
+      </div>
 
       <section className="hero">
         <span className="eyebrow">Booking software for salons, clinics &amp; studios</span>
