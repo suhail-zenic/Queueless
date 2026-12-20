@@ -30,6 +30,9 @@ public static class DependencyInjection
             .Validate(o => o.SigningKey.Length >= 32, "Jwt:SigningKey must be at least 32 characters.")
             .ValidateOnStart();
         services.Configure<AppOptions>(config.GetSection("App"));
+        // On Render the public address is only known at runtime; it's injected as RENDER_EXTERNAL_URL.
+        if (string.IsNullOrEmpty(config["App:PublicUrl"]) && config["RENDER_EXTERNAL_URL"] is { Length: > 0 } renderUrl)
+            services.PostConfigure<AppOptions>(o => o.PublicUrl = renderUrl);
         services.Configure<StripeOptions>(config.GetSection("Stripe"));
         services.Configure<SmtpOptions>(config.GetSection("Smtp"));
 
@@ -80,7 +83,8 @@ public static class DependencyInjection
             Database = uri.AbsolutePath.TrimStart('/'),
             Username = Uri.UnescapeDataString(userInfo[0]),
             Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : null,
-            SslMode = uri.Host is "localhost" or "127.0.0.1" ? SslMode.Prefer : SslMode.Require,
+            // Prefer: TLS whenever the server offers it (Neon, Render external URLs), plain on private networks.
+            SslMode = uri.Query.Contains("sslmode=require", StringComparison.OrdinalIgnoreCase) ? SslMode.Require : SslMode.Prefer,
         };
         return builder.ConnectionString;
     }

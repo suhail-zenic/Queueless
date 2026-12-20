@@ -70,7 +70,7 @@ export function Landing() {
 
       <footer className="landing-footer">
         Built with ASP.NET Core 10, EF Core, PostgreSQL, React &amp; TanStack Query ·{' '}
-        <a href="https://github.com/suhail-zenic/queueless" className="link">Source on GitHub</a>
+        <a href="https://github.com/suhail-zenic/Queueless" className="link">Source on GitHub</a>
       </footer>
     </div>
   );
